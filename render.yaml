@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: soul-sync-backend
+    env: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: false
+      - key: LOG_LEVEL
+        value: WARNING
+      - key: LOG_FORMAT
+        value: json
+      - key: LOG_SQL
+        value: false
+      - key: LOG_ACCESS
+        value: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: 30
+      - key: CACHE_TTL
+        value: 3600
+      - key: LLM_CACHE_TTL
+        value: 1800
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: llama-3.1-8b-instant
+      - key: ALLOWED_ORIGINS
+        value: "https://your-frontend-domain.com"
+    healthCheckPath: /health
+    autoDeploy: true
+
+  - type: pserv
+    name: soul-sync-postgres
+    env: postgres
+    plan: starter
+    ipAllowList: []
+    maxConnections: 100
+
+  - type: redis
+    name: soul-sync-redis
+    plan: starter
+    maxmemoryPolicy: allkeys-lru
